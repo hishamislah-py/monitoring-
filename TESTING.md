@@ -60,7 +60,7 @@ checks the frozen default: `POST /alerts` is 403 before any validation, the
 dataset is unchanged, `/health` reports `alert_creation: false`, and switching
 it on is honoured.
 
-All API suites except `test_auth.py` set `UC3_AUTH_DISABLED=1`, because they test
+All API suites except `test_auth.py` set `DEMO_AUTH_DISABLED=1`, because they test
 the API itself. `test_auth.py` (**44 passed**) covers sign-in: every endpoint and
 the docs are 401 without a session; wrong, tampered, foreign-key and expired
 sessions are refused; the right credentials give an HttpOnly, SameSite=Lax cookie;

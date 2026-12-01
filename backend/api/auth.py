@@ -1,8 +1,8 @@
 """
 Basic shared-login authentication for the POC.
 
-One demo account, read from the environment (UC3_AUTH_USERNAME and
-UC3_AUTH_PASSWORD, normally set in the project's .env). There is no user store,
+One demo account, read from the environment (DEMO_USERNAME and
+DEMO_PASSWORD, normally set in the project's .env). There is no user store,
 no roles and no registration: this exists so the demo is not open to anyone who
 can reach it, not as a production identity system.
 
@@ -14,11 +14,11 @@ Flow:
 Every other path, the API docs included, is refused with 401 unless the request
 carries a valid session cookie. The cookie is HttpOnly and SameSite=Lax, holds
 the username and an expiry, and is signed with HMAC-SHA256 so it cannot be
-forged or extended. The signing key is UC3_AUTH_SECRET if set; otherwise a
+forged or extended. The signing key is DEMO_AUTH_SECRET if set; otherwise a
 random key is made at startup, so restarting the server signs everyone out.
 
 Fails closed: if the credentials are not configured, nobody can sign in.
-UC3_AUTH_DISABLED=1 turns the check off; it exists for the automated test
+DEMO_AUTH_DISABLED=1 turns the check off; it exists for the automated test
 suites, which exercise the API directly.
 """
 
@@ -40,7 +40,7 @@ from pydantic import BaseModel, Field
 
 log = logging.getLogger("uc3.auth")
 
-COOKIE_NAME = "uc3_session"
+COOKIE_NAME = "demo_session"
 SESSION_SECONDS = 8 * 60 * 60
 FAILED_LOGIN_DELAY_SECONDS = 0.5
 PUBLIC_PATHS = {"/auth/login", "/auth/logout", "/auth/session"}
@@ -60,12 +60,12 @@ class AuthConfig:
     @classmethod
     def from_env(cls, env: dict | None = None) -> "AuthConfig":
         env = os.environ if env is None else env
-        disabled = (env.get("UC3_AUTH_DISABLED") or "").strip().lower() in ("1", "true", "yes", "on")
-        secret = (env.get("UC3_AUTH_SECRET") or "").encode() or secrets.token_bytes(32)
+        disabled = (env.get("DEMO_AUTH_DISABLED") or "").strip().lower() in ("1", "true", "yes", "on")
+        secret = (env.get("DEMO_AUTH_SECRET") or "").encode() or secrets.token_bytes(32)
         return cls(
             enabled=not disabled,
-            username=(env.get("UC3_AUTH_USERNAME") or "").strip() or None,
-            password=env.get("UC3_AUTH_PASSWORD") or None,
+            username=(env.get("DEMO_USERNAME") or "").strip() or None,
+            password=env.get("DEMO_PASSWORD") or None,
             secret=secret,
         )
 
@@ -129,7 +129,7 @@ async def login(body: LoginIn, request: Request, response: Response) -> SessionO
     if not config.enabled:
         return SessionOut(authenticated=True, username=None)
     if not config.configured:
-        log.warning("login refused: UC3_AUTH_USERNAME / UC3_AUTH_PASSWORD are not configured")
+        log.warning("login refused: DEMO_USERNAME / DEMO_PASSWORD are not configured")
         raise HTTPException(status_code=503, detail="Sign-in is not configured on this server.")
     user_ok = hmac.compare_digest(body.username.strip().lower().encode(), config.username.lower().encode())
     pass_ok = hmac.compare_digest(body.password.encode(), config.password.encode())

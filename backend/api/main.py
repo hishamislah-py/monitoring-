@@ -96,7 +96,7 @@ async def lifespan(app: FastAPI):
     # Shared demo login (backend/api/auth.py). Read after .env is loaded.
     app.state.auth = AuthConfig.from_env()
     if app.state.auth.enabled and not app.state.auth.configured:
-        log.warning("UC3_AUTH_USERNAME / UC3_AUTH_PASSWORD not set: nobody can sign in")
+        log.warning("DEMO_USERNAME / DEMO_PASSWORD not set: nobody can sign in")
     # Accepted AI summaries, cached in their own file beside the dataset in use.
     app.state.ai_cache = AICache(
         Path(os.environ.get("UC3_AI_CACHE_PATH", dataset_path.parent / "ai_cache.json")))

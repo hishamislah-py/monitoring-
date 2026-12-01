@@ -25,14 +25,14 @@ from backend.paths import DATASET_PATH, PROJECT_ROOT  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp(prefix="uc3_auth_"))
 shutil.copy(DATASET_PATH, TMP / "dataset.json")
-os.environ.pop("UC3_AUTH_DISABLED", None)
+os.environ.pop("DEMO_AUTH_DISABLED", None)
 os.environ["UC3_DATASET_PATH"] = str(TMP / "dataset.json")
 os.environ["UC3_ROUTING_PATH"] = str(TMP / "routing.json")
 os.environ["UC3_AI_CACHE_PATH"] = str(TMP / "ai_cache.json")
 # Test credentials, set explicitly so the suite never depends on the real .env values.
 USER, PASSWORD = "tester@example.com", "test-pass-123"
-os.environ["UC3_AUTH_USERNAME"] = USER
-os.environ["UC3_AUTH_PASSWORD"] = PASSWORD
+os.environ["DEMO_USERNAME"] = USER
+os.environ["DEMO_PASSWORD"] = PASSWORD
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -121,11 +121,20 @@ def main() -> int:
         check("no cookie set", COOKIE_NAME not in r.cookies)
         check("data still refused", c.get("/alerts").status_code == 401)
 
+    print("[6b] only DEMO_USERNAME / DEMO_PASSWORD are read")
+    for prefix in ("UC3_AUTH", "DEMO_AUTH"):  # earlier names, now obsolete
+        old = AuthConfig.from_env({f"{prefix}_USERNAME": USER, f"{prefix}_PASSWORD": PASSWORD})
+        check(f"obsolete {prefix}_USERNAME/_PASSWORD are ignored", old.enabled and not old.configured)
+    new = AuthConfig.from_env({"DEMO_USERNAME": USER, "DEMO_PASSWORD": PASSWORD})
+    check("DEMO_USERNAME / DEMO_PASSWORD configure sign-in", new.configured and new.username == USER)
+    check("DEMO_AUTH_DISABLED turns the check off", not AuthConfig.from_env({"DEMO_AUTH_DISABLED": "1"}).enabled)
+    check("session cookie name is generic", COOKIE_NAME == "demo_session", COOKIE_NAME)
+
     print("[7] credentials live only in the environment")
     # The real values are read from .env here, never written into this file.
     from dotenv import dotenv_values
     real = [v for k, v in dotenv_values(PROJECT_ROOT / ".env").items()
-            if k in ("UC3_AUTH_USERNAME", "UC3_AUTH_PASSWORD") and v]
+            if k in ("DEMO_USERNAME", "DEMO_PASSWORD") and v]
     sources = [p for p in PROJECT_ROOT.rglob("*") if p.is_file() and p.suffix in (".py", ".ts", ".tsx", ".md", ".example", ".yaml", ".json")
                and not {"node_modules", ".venv", "dist", "__pycache__", ".git"} & set(p.parts) and p.name != ".env"]
     leaks = [str(p.relative_to(PROJECT_ROOT)) for p in sources
@@ -133,7 +142,7 @@ def main() -> int:
     check("credentials from .env appear in no project file", not leaks, str(leaks) if real else "no .env credentials to check")
     example = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8")
     check(".env.example leaves the credentials empty",
-          "UC3_AUTH_USERNAME=\n" in example and "UC3_AUTH_PASSWORD=\n" in example)
+          "DEMO_USERNAME=\n" in example and "DEMO_PASSWORD=\n" in example)
 
     shutil.rmtree(TMP, ignore_errors=True)
     print(f"\n{len(passed)} passed, {len(failed)} failed")

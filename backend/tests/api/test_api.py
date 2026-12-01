@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-os.environ["UC3_AUTH_DISABLED"] = "1"  # these suites test the API itself; test_auth.py covers sign-in
+os.environ["DEMO_AUTH_DISABLED"] = "1"  # these suites test the API itself; test_auth.py covers sign-in
 
 from fastapi.testclient import TestClient  # noqa: E402
 
