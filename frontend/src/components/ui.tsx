@@ -110,7 +110,15 @@ function ThemeToggle() {
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({
+  children,
+  user,
+  onSignOut,
+}: {
+  children: React.ReactNode;
+  user?: string | null;
+  onSignOut?: () => void;
+}) {
   const [health, setHealth] = useState<Health | null>(null);
   const [down, setDown] = useState(false);
   const loc = useLocation();
@@ -172,6 +180,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             analyst&apos;s routing decision. The analyst makes every decision.
           </div>
           <ThemeToggle />
+          {onSignOut ? (
+            <div className="side-user">
+              {user ? <span className="side-user-name" title={user}>{user}</span> : null}
+              <button type="button" className="side-signout" onClick={onSignOut}>
+                Sign out
+              </button>
+            </div>
+          ) : null}
         </div>
       </aside>
       <div className="main-col">

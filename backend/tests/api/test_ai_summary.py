@@ -35,6 +35,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 import os  # noqa: E402
+os.environ["UC3_AUTH_DISABLED"] = "1"  # these suites test the API itself; test_auth.py covers sign-in
 import tempfile  # noqa: E402
 
 # Cached summaries go to a temporary file, never into the project's data/.

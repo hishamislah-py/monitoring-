@@ -84,6 +84,12 @@ npm run dev
 
 <http://localhost:5173>
 
+**Sign in.** Every page and API endpoint needs a signed-in session. The shared
+demo login is read from `.env` (`UC3_AUTH_USERNAME`, `UC3_AUTH_PASSWORD`; see
+`.env.example`). If either is missing, nobody can sign in. Sessions last 8 hours,
+and **Sign out** is at the bottom of the sidebar. Set `UC3_AUTH_SECRET` in `.env`
+to keep sessions valid across backend restarts; otherwise a restart signs everyone out.
+
 ## The two-terminal workflow
 
 ```

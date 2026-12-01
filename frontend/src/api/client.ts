@@ -13,6 +13,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired when the API refuses a call because the session is missing or expired. */
+export const UNAUTHORIZED_EVENT = "uc3:unauthorized";
+
 export class NetworkError extends Error {
   constructor() {
     super("Unable to connect to the monitoring API.");
@@ -63,6 +66,8 @@ export async function request<T>(
     body = null;
   }
 
+  // A 401 from any data endpoint means the session ended: send the user back to sign-in.
+  if (res.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   if (!res.ok) throw parseDetail(res.status, body);
   return body as T;
 }

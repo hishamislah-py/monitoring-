@@ -28,6 +28,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+os.environ["UC3_AUTH_DISABLED"] = "1"  # these suites test the API itself; test_auth.py covers sign-in
 
 import httpx  # noqa: E402
 

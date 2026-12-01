@@ -51,6 +51,7 @@ python backend\tests\api\test_cluster_routing.py
 python backend\tests\api\test_ai_cache.py
 python backend\tests\api\test_alert_form.py
 python backend\tests\api\test_alert_freeze.py
+python backend\tests\api\test_auth.py
 ```
 
 Adding alerts is frozen by default (`UC3_ALERT_CREATION` off). The suites that
@@ -58,6 +59,13 @@ add alerts switch it on for themselves; `test_alert_freeze.py` (**12 passed**)
 checks the frozen default: `POST /alerts` is 403 before any validation, the
 dataset is unchanged, `/health` reports `alert_creation: false`, and switching
 it on is honoured.
+
+All API suites except `test_auth.py` set `UC3_AUTH_DISABLED=1`, because they test
+the API itself. `test_auth.py` (**44 passed**) covers sign-in: every endpoint and
+the docs are 401 without a session; wrong, tampered, foreign-key and expired
+sessions are refused; the right credentials give an HttpOnly, SameSite=Lax cookie;
+logout ends the session; with no credentials configured nobody can sign in; and
+the demo credentials appear nowhere in the source.
 
 | Suite | Result | What it proves |
 |---|---|---|
