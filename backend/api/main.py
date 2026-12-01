@@ -39,6 +39,8 @@ from fastapi.responses import JSONResponse
 
 from backend.ai import AIAnalyst
 from backend.ai.cache import AICache
+from backend.api.auth import AuthConfig, require_session
+from backend.api.auth import router as auth_router
 from backend.api.routes import router
 from backend.clustering import ClusterEngine
 from backend.investigation import InvestigationEngine
@@ -91,6 +93,10 @@ async def lifespan(app: FastAPI):
     # on, in the environment or .env. /health reports it so the UI can follow.
     app.state.alert_creation_enabled = (
         os.environ.get("UC3_ALERT_CREATION", "").strip().lower() in ("1", "true", "yes", "on"))
+    # Shared demo login (backend/api/auth.py). Read after .env is loaded.
+    app.state.auth = AuthConfig.from_env()
+    if app.state.auth.enabled and not app.state.auth.configured:
+        log.warning("UC3_AUTH_USERNAME / UC3_AUTH_PASSWORD not set: nobody can sign in")
     # Accepted AI summaries, cached in their own file beside the dataset in use.
     app.state.ai_cache = AICache(
         Path(os.environ.get("UC3_AI_CACHE_PATH", dataset_path.parent / "ai_cache.json")))
@@ -111,7 +117,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.include_router(auth_router)
 app.include_router(router)
+# Every route except /auth/* needs a valid session cookie.
+app.middleware("http")(require_session)
 
 
 @app.exception_handler(Exception)
