@@ -22,11 +22,11 @@ that call a language model. No endpoint writes the knowledge base.
 
 Every endpoint below, and the interactive docs, requires a signed-in session and
 returns **401** `{"detail": "Sign in to continue."}` without one. The shared demo
-account is configured in the environment (`UC3_AUTH_USERNAME`, `UC3_AUTH_PASSWORD`).
+account is configured in the environment (`DEMO_USERNAME`, `DEMO_PASSWORD`).
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /auth/login` | Body `{"username", "password"}`. **200** sets an HttpOnly, SameSite=Lax session cookie (`uc3_session`, signed, 8 hours) and returns `{"authenticated": true, "username"}`. **401** for wrong credentials; **503** if no credentials are configured. |
+| `POST /auth/login` | Body `{"username", "password"}`. **200** sets an HttpOnly, SameSite=Lax session cookie (`demo_session`, signed, 8 hours) and returns `{"authenticated": true, "username"}`. **401** for wrong credentials; **503** if no credentials are configured. |
 | `GET /auth/session` | **200** `{"authenticated": true, "username"}` for a valid session, else **401**. |
 | `POST /auth/logout` | Clears the session cookie. **204**. |
 
