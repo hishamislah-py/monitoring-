@@ -31,13 +31,8 @@ export function Login({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
     <div className="login-page">
       <form className="login-card card" onSubmit={submit} aria-label="Sign in">
         <div className="login-brand">
-          <span className="brand-tile" aria-hidden="true">
-            UC3
-          </span>
-          <div>
-            <h1>Alert Triage</h1>
-            <p className="sub">Sign in to continue</p>
-          </div>
+          <h1>Alert Triage</h1>
+          <p className="sub">Sign in to continue</p>
         </div>
         {error ? (
           <div className="err-box" role="alert">
